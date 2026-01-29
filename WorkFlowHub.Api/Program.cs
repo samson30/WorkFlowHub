@@ -19,15 +19,20 @@ var builder = WebApplication.CreateBuilder(args);
 // CORS (open for demo/learning)
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy("AllowAll",
-        policy =>
-        {
-            policy
-                .AllowAnyOrigin()
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
+    options.AddDefaultPolicy(policy =>
+    {
+        policy
+            .WithOrigins(
+                "http://localhost:3000",  // React dev server
+                "http://localhost:5173",  // Vite dev server
+                "https://your-production-domain.com"  // Your production frontend URL
+            )
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();  // Important for JWT cookies/auth headers
+    });
 });
+
 
 builder.Services.AddControllers()
     .AddJsonOptions(options =>
