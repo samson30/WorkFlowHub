@@ -8,9 +8,21 @@ using WorkFlowHub.Api.Services;
 using System.IO;
 using WorkFlowHub.Api.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
+using Serilog;
+
+
+
 
 
 var builder = WebApplication.CreateBuilder(args);
+Log.Logger = new LoggerConfiguration()
+    .WriteTo.Console()
+    .WriteTo.File("logs/log-.txt", rollingInterval: RollingInterval.Day)
+    .CreateLogger();
+
+builder.Host.UseSerilog();
+
+
 
 // =======================
 // Services
@@ -60,6 +72,10 @@ builder.Services.AddControllers()
         };
     });
 
+    builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>();
+
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -102,8 +118,8 @@ var dbPath = Path.Combine(
 );
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(
-        $"Data Source={Path.Combine(Directory.GetCurrentDirectory(), "workflowhub.db")}"));
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 
 
 // JWT Authentication
@@ -130,6 +146,11 @@ builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IProjectService, ProjectService>();
 builder.Services.AddScoped<ITaskService, TaskService>();
 builder.Services.AddScoped<IAuthService, AuthService>(); 
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = builder.Configuration["Redis:ConnectionString"];
+    options.InstanceName = "WorkFlowHub_";
+});
 
 
 var app = builder.Build();
@@ -155,9 +176,12 @@ app.UseCors("AllowAll");
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHealthChecks("/health");
+
 
 app.MapControllers();
 app.UseMiddleware<WorkFlowHub.Api.Middleware.ExceptionMiddleware>();
 
+app.UseSerilogRequestLogging();
 
 app.Run();

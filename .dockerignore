@@ -1,0 +1,13 @@
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/*.user
+**/*.dbmdl
+**/*.jfm
+**/node_modules
+**/workflowhub-ui
+**/*.db
+**/logs
