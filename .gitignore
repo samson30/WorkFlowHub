@@ -1,0 +1,28 @@
+# Build outputs
+bin/
+obj/
+
+# IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+
+# Environment-specific settings
+appsettings.Development.json
+appsettings.Production.json
+
+# User secrets
+secrets.json
+
+# Azure
+.azure/
+
+# OS files
+Thumbs.db
+.DS_Store
